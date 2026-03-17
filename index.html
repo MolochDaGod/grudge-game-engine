@@ -3,91 +3,124 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grudge NFT Island - Game Engine</title>
+    <title>Grudge Warlords - Game Engine</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            width: 100%;
-            height: 100vh;
-            overflow: hidden;
-            font-family: 'Arial', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            width: 100%; height: 100vh; overflow: hidden;
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #0a0e17; color: #c9a44a;
         }
-        
         #renderCanvas {
-            width: 100%;
-            height: 100%;
-            touch-action: none;
-            outline: none;
+            width: 100%; height: 100%;
+            touch-action: none; outline: none;
+            display: none;
         }
-        
         #ui-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 100;
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none; z-index: 100;
         }
-        
+
+        /* ── Login Screen ─────────────────────────── */
+        #login-screen {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            z-index: 2000;
+            background: radial-gradient(ellipse at center, #1a1f2e 0%, #0a0e17 70%);
+        }
+        #login-screen.hidden { display: none; }
+        #login-screen h1 {
+            font-size: 2.5rem; color: #e2c563;
+            margin-bottom: 0.5rem; letter-spacing: 2px;
+        }
+        #login-screen p {
+            color: #8892a4; font-size: 0.9rem; margin-bottom: 2rem;
+        }
+        .login-btn {
+            display: block; width: 280px; padding: 14px;
+            margin: 8px 0; border: none; border-radius: 8px;
+            font-size: 1rem; font-weight: 600;
+            cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+            text-align: center;
+        }
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(201, 164, 74, 0.3);
+        }
+        .login-btn.discord {
+            background: #5865F2; color: white;
+        }
+        .login-btn.wallet {
+            background: linear-gradient(135deg, #9945FF, #14F195);
+            color: white;
+        }
+        .login-btn.guest {
+            background: transparent; color: #8892a4;
+            border: 1px solid #2a3040;
+        }
+        #login-error {
+            color: #ff4d4d; font-size: 0.85rem;
+            margin-top: 1rem; display: none;
+        }
+
+        /* ── Loading Screen ────────────────────────── */
         #loading-screen {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.9);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(10, 14, 23, 0.95);
+            display: none; flex-direction: column;
+            justify-content: center; align-items: center;
+            z-index: 1500;
             transition: opacity 0.5s;
         }
-        
+        #loading-screen.active {
+            display: flex;
+        }
         #loading-screen.hidden {
-            opacity: 0;
-            pointer-events: none;
+            opacity: 0; pointer-events: none;
         }
-        
-        .loading-text {
-            color: white;
-            font-size: 24px;
-            margin-top: 20px;
-        }
-        
+        .loading-text { color: #e2c563; font-size: 1.2rem; margin-top: 20px; }
         .progress-bar {
-            width: 300px;
-            height: 20px;
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 10px;
-            overflow: hidden;
-            margin-top: 20px;
+            width: 300px; height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px; overflow: hidden;
+            margin-top: 16px;
         }
-        
         .progress-fill {
             height: 100%;
-            background: linear-gradient(90deg, #667eea, #764ba2);
-            width: 0%;
-            transition: width 0.3s;
+            background: linear-gradient(90deg, #c9a44a, #e2c563);
+            width: 0%; transition: width 0.3s;
         }
     </style>
 </head>
 <body>
-    <canvas id="renderCanvas"></canvas>
-    <div id="ui-overlay"></div>
+    <!-- Login Screen -->
+    <div id="login-screen">
+        <h1>GRUDGE WARLORDS</h1>
+        <p>Choose your path into the islands</p>
+        <button class="login-btn discord" id="btn-discord">Continue with Discord</button>
+        <button class="login-btn wallet" id="btn-wallet">Connect Wallet</button>
+        <button class="login-btn guest" id="btn-guest">Play as Guest</button>
+        <div id="login-error"></div>
+    </div>
+
+    <!-- Loading Screen -->
     <div id="loading-screen">
-        <h1 class="loading-text">Loading Grudge NFT Island...</h1>
+        <h1 class="loading-text">Entering the Islands...</h1>
         <div class="progress-bar">
             <div class="progress-fill" id="progress-fill"></div>
         </div>
     </div>
+
+    <!-- Game Canvas -->
+    <canvas id="renderCanvas"></canvas>
+    <div id="ui-overlay"></div>
+
+    <!-- Socket.IO client (CDN) -->
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
     <script type="module" src="/src/main.js"></script>
 </body>
 </html>

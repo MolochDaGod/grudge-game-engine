@@ -32,4 +32,8 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ["@babylonjs/core", "@babylonjs/loaders"],
   },
+  // Env vars prefixed with VITE_ are exposed to client code:
+  //   VITE_API_URL, VITE_AUTH_URL, VITE_WS_URL,
+  //   VITE_OBJECTSTORE_URL, VITE_DISCORD_CLIENT_ID
+  envPrefix: "VITE_",
 });
