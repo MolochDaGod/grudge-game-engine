@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grudge Engine - Create & Export Demo (Option 1)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000;
+        }
+
+        #renderCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            outline: none;
+        }
+
+        #loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 24px;
+            text-align: center;
+            z-index: 1000;
+        }
+
+        #loading .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading">
+        <div class="spinner"></div>
+        <div>Loading Create & Export Demo...</div>
+        <div style="font-size: 14px; margin-top: 10px; color: #aaa;">
+            Creating procedural terrain, trees, rocks, and building...
+        </div>
+    </div>
+    <canvas id="renderCanvas"></canvas>
+
+    <script type="module">
+        import * as BABYLON from '@babylonjs/core';
+        import { CreateAndExportDemo } from './src/game/examples/CreateAndExportDemo.js';
+
+        // Wait for DOM to load
+        window.addEventListener('DOMContentLoaded', async () => {
+            const canvas = document.getElementById('renderCanvas');
+            const loading = document.getElementById('loading');
+
+            try {
+                // Create engine
+                const engine = new BABYLON.Engine(canvas, true, {
+                    preserveDrawingBuffer: true,
+                    stencil: true
+                });
+
+                // Handle window resize
+                window.addEventListener('resize', () => {
+                    engine.resize();
+                });
+
+                // Create and initialize demo
+                const demo = new CreateAndExportDemo(engine);
+                await demo.initialize();
+
+                // Hide loading screen
+                loading.classList.add('hidden');
+
+                console.log('✓ Demo ready!');
+                console.log('');
+                console.log('🎮 Create & Export Demo - Option 1');
+                console.log('');
+                console.log('What you see:');
+                console.log('- Procedural terrain with Cannon.js heightfield physics');
+                console.log('- 15 trees placed randomly on terrain');
+                console.log('- 20 rocks with irregular shapes');
+                console.log('- 1 castle/tower building');
+                console.log('');
+                console.log('What you can do:');
+                console.log('1. Click "Export Terrain Only" - exports just the terrain');
+                console.log('2. Click "Export Full Scene (GLB)" - exports everything as GLB');
+                console.log('3. Click "Export Scene (GLTF)" - exports as GLTF (JSON)');
+                console.log('4. Click "Export Optimized" - merges meshes & bakes textures');
+                console.log('5. Click "Show Stats" - see scene statistics');
+                console.log('');
+                console.log('Exported files will appear in your downloads folder!');
+                console.log('');
+                console.log('Next steps:');
+                console.log('- Open exported GLB in Blender to edit');
+                console.log('- Load exported GLB back into engine');
+                console.log('- Use in other projects');
+
+            } catch (error) {
+                console.error('Failed to initialize demo:', error);
+                loading.innerHTML = `
+                    <div style="color: #ff6b6b;">
+                        <h2>Error Loading Demo</h2>
+                        <p style="margin-top: 10px;">${error.message}</p>
+                        <p style="margin-top: 10px; font-size: 14px;">
+                            Check the console for details.
+                        </p>
+                    </div>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>
+

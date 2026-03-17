@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Build output
+dist/
+build/
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+.env.production
+
+# Puter
+.puter/
+
+# Large binary assets (stored on Cloudflare R2)
+*.glb
+*.gltf
+*.zip
+*.rar
+*.fbx
+*.blend
+
+# Python / Conda
+.venv/
+.conda/
+
+# History / AI tool caches
+.history/
+.zencoder/
+.zenflow/
+

@@ -1,0 +1,13 @@
+# Place your GLB character models here
+
+Expected files:
+- human_knight.glb
+- barbarian_warrior.glb
+- elf_archer.glb
+- dwarf_forgemaster.glb
+- orc_marauder.glb
+- undead_knight.glb
+- dragon.glb
+
+See ../README.md for details on obtaining and converting models.
+
